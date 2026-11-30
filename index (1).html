@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengajuan Pengembalian &amp; Tukar Unit</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-d: #1d4ed8;
+      --warn-bg: #fff7ed;
+      --warn-line: #fdba74;
+      --warn-text: #9a3412;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header { padding: 8px 4px 0; }
+    header h1 { font-size: 22px; margin: 8px 0 4px; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .card h2 { font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; }
+    .step {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: 13px; font-weight: 700; margin-right: 8px; flex-shrink: 0;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; }
+    .field.full { grid-column: 1 / -1; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    label { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .err { color: var(--err); font-size: 12px; margin-top: 4px; display: none; }
+    .err.show { display: block; }
+
+    input, select, textarea {
+      font: inherit; font-size: 15px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; color: var(--text); width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #93c5fd; border-color: var(--primary);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .invalid { border-color: var(--err) !important; }
+
+    .radios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .radios { grid-template-columns: 1fr; } }
+    .radio-opt {
+      border: 2px solid var(--line); border-radius: 10px; padding: 12px;
+      cursor: pointer; display: flex; gap: 10px; align-items: flex-start;
+      transition: border-color .15s, background .15s;
+    }
+    .radio-opt input { width: auto; margin-top: 4px; }
+    .radio-opt strong { display: block; font-size: 15px; }
+    .radio-opt small { font-size: 13px; color: var(--muted); }
+    .radio-opt.active { border-color: var(--primary); background: #eff6ff; }
+
+    .notice {
+      background: var(--warn-bg); border: 1px solid var(--warn-line);
+      color: var(--warn-text); border-radius: 10px;
+      padding: 12px 14px; font-size: 14px; margin-top: 14px;
+    }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; }
+    .check input { width: auto; margin-top: 4px; }
+
+    .summary {
+      background: #f8fafc; border: 1px dashed #94a3b8;
+      border-radius: 10px; padding: 14px; font-size: 14px;
+    }
+    .summary .row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
+    .summary .total {
+      border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px;
+      font-size: 16px; font-weight: 700;
+    }
+    .summary .muted { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+    .btn {
+      font: inherit; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 10px; padding: 13px 18px;
+      width: 100%; margin-top: 14px; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-d); }
+    .btn-ghost { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 10px;
+      font-size: 14px; display: none; max-width: 90%; text-align: center;
+    }
+    footer { font-size: 12px; color: var(--muted); text-align: center; margin: 20px 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Pengajuan Pengembalian &amp; Tukar Unit</h1>
+    <p>Isi data unit dan alasan dengan lengkap. Admin akan memeriksa pengajuan Anda lewat WhatsApp.</p>
+  </header>
+
+  <form id="form" novalidate>
+
+    <!-- STEP 1 -->
+    <section class="card">
+      <h2><span class="step">1</span>Pilih jenis pengajuan</h2>
+      <div class="radios">
+        <label class="radio-opt active" id="opt-retur">
+          <input type="radio" name="mode" value="retur" checked />
+          <div>
+            <strong>Pengembalian Dana</strong>
+            <small>Unit dikembalikan ke toko</small>
+          </div>
+        </label>
+        <label class="radio-opt" id="opt-tukar">
+          <input type="radio" name="mode" value="tukar" />
+          <div>
+            <strong>Tukar Unit</strong>
+            <small>Batal kembalikan, tambah uang &amp; ambil unit lain</small>
+          </div>
+        </label>
+      </div>
+      <div class="notice">
+        <strong>Perlu diketahui:</strong> Pengajuan belum tentu memenuhi syarat pengembalian.
+        Jika memenuhi syarat, dana kembali akan dipotong <strong>50%</strong>.
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card">
+      <h2><span class="step">2</span>Data pembeli &amp; unit</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input type="text" id="nama" autocomplete="name" />
+          <div class="err" id="err-nama">Nama wajib diisi.</div>
+        </div>
+        <div class="field">
+          <label for="wa">Nomor WhatsApp aktif</label>
+          <input type="tel" id="wa" placeholder="08xxxxxxxxxx" inputmode="tel" />
+          <div class="err" id="err-wa">Nomor WA wajib diisi dengan benar (minimal 10 digit).</div>
+        </div>
+        <div class="field">
+          <label for="jenis">Jenis unit yang dibeli</label>
+          <select id="jenis">
+            <option value="Laptop (Windows)">Laptop (Windows)</option>
+            <option value="Laptop (Chromebook / ChromeOS)">Laptop (Chromebook / ChromeOS)</option>
+            <option value="HP / iPhone">HP / iPhone</option>
+            <option value="HP / Android">HP / Android</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tglBeli">Tanggal pembelian</label>
+          <input type="date" id="tglBeli" />
+          <div class="err" id="err-tgl">Tanggal pembelian wajib diisi.</div>
+        </div>
+        <div class="field">
+          <label for="hargaLama">Harga saat dibeli (Rp)</label>
+          <input type="number" id="hargaLama" min="0" inputmode="numeric" placeholder="Contoh: 1500000" />
+          <div class="hint">Isi sesuai nota / invoice.</div>
+          <div class="err" id="err-hargaLama">Harga beli harus lebih dari 0.</div>
+        </div>
+        <div class="field">
+          <label for="invoice">Nomor invoice / nota <span style="font-weight:400;color:var(--muted)">(opsional)</span></label>
+          <input type="text" id="invoice" placeholder="Contoh: INV-2026-0001" />
+        </div>
+        <div class="field full">
+          <label for="kondisi">Kondisi unit saat ini</label>
+          <input type="text" id="kondisi" placeholder="Contoh: Mulus, layar tidak retak, charger lengkap" />
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card">
+      <h2><span class="step">3</span>Alasan pengajuan</h2>
+      <div class="field">
+        <label for="alasan">Jelaskan alasannya</label>
+        <textarea id="alasan" placeholder="Contoh: Saya membeli unit Chromebook, tetapi ternyata yang diharapkan adalah laptop Windows untuk kuliah."></textarea>
+        <div class="hint">Minimal 10 karakter. Semakin jelas, semakin cepat admin memproses.</div>
+        <div class="err" id="err-alasan">Alasan minimal 10 karakter.</div>
+      </div>
+    </section>
+
+    <!-- STEP 4 (tukar only) -->
+    <section class="card hidden" id="blokTukar">
+      <h2><span class="step">4</span>Unit pengganti</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="barangBaru">Unit yang diinginkan</label>
+          <select id="barangBaru">
+            <option value="Laptop (Windows)">Laptop (Windows)</option>
+            <option value="Laptop (Chromebook / ChromeOS)">Laptop (Chromebook / ChromeOS)</option>
+            <option value="HP / iPhone">HP / iPhone</option>
+            <option value="HP / Android">HP / Android</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hargaBaru">Harga unit pengganti (Rp)</label>
+          <input type="number" id="hargaBaru" min="0" inputmode="numeric" placeholder="Contoh: 2500000" />
+          <div class="err" id="err-hargaBaru">Harga unit pengganti harus lebih dari 0.</div>
+        </div>
+        <div class="field full">
+          <label for="alamat">Alamat pengiriman</label>
+          <textarea id="alamat" style="min-height:70px" placeholder="Nama penerima, alamat lengkap, kota, kode pos"></textarea>
+          <div class="err" id="err-alamat">Alamat pengiriman wajib diisi.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="card">
+      <h2>Ringkasan</h2>
+      <div class="summary" id="ringkasan"></div>
+
+      <div class="check">
+        <input type="checkbox" id="setuju" />
+        <label for="setuju" style="margin:0;font-weight:400;">
+          Saya mengerti pengajuan ini <strong>belum tentu memenuhi syarat pengembalian</strong>.
+          Jika memenuhi syarat, akan ada <strong>potongan 50%</strong>.
+        </label>
+      </div>
+      <div class="err" id="err-setuju">Centang persetujuan di atas untuk melanjutkan.</div>
+
+      <button type="submit" class="btn btn-primary" id="tombolKirim">Kirim ke WhatsApp Admin</button>
+      <button type="button" class="btn btn-ghost" id="tombolSalin">Salin teks pengajuan</button>
+    </section>
+
+  </form>
+
+  <footer>Data hanya dipakai untuk memproses pengajuan ini.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== Konfigurasi =====
+  const NOMOR_WA = "6281234567890"; // Ganti dengan nomor WA admin (format 62...)
+  const POTONGAN = 0.5;             // potongan 50% jika memenuhi syarat
+
+  // ===== Helper =====
+  const $ = (id) => document.getElementById(id);
+  const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+  const angka = (id) => {
+    const v = parseFloat($(id).value);
+    return isNaN(v) ? 0 : v;
+  };
+  const modeAktif = () => document.querySelector('input[name="mode"]:checked').value;
+
+  function toast(pesan) {
+    const t = $("toast");
+    t.textContent = pesan;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => (t.style.display = "none"), 2800);
+  }
+
+  // ===== Tampilan mode =====
+  function gantiMode() {
+    const mode = modeAktif();
+    $("opt-retur").classList.toggle("active", mode === "retur");
+    $("opt-tukar").classList.toggle("active", mode === "tukar");
+    $("blokTukar").classList.toggle("hidden", mode !== "tukar");
+    $("tombolKirim").textContent = mode === "tukar"
+      ? "Kirim Pesanan Tukar Unit ke WhatsApp"
+      : "Kirim Pengajuan Pengembalian ke WhatsApp";
+    updateRingkasan();
+  }
+
+  // ===== Ringkasan otomatis =====
+  function updateRingkasan() {
+    const mode = modeAktif();
+    const lama = angka("hargaLama");
+    let html = "";
+
+    if (mode === "retur") {
+      const perkiraan = lama * (1 - POTONGAN);
+      html += `<div class="row"><span>Harga saat dibeli</span><b>${rp(lama)}</b></div>`;
+      html += `<div class="row"><span>Potongan jika memenuhi syarat (50%)</span><b>- ${rp(lama * POTONGAN)}</b></div>`;
+      html += `<div class="row total"><span>Perkiraan dana kembali</span><span>${rp(perkiraan)}</span></div>`;
+      html += `<div class="muted">Perkiraan ini hanya berlaku jika pengajuan disetujui. Belum tentu memenuhi syarat.</div>`;
+    } else {
+      const baru = angka("hargaBaru");
+      const selisih = baru - lama;
+      html += `<div class="row"><span>Harga unit lama</span><b>${rp(lama)}</b></div>`;
+      html += `<div class="row"><span>Harga unit pengganti</span><b>${rp(baru)}</b></div>`;
+      if (selisih > 0) {
+        html += `<div class="row total"><span>Yang perlu ditambahkan</span><span>${rp(selisih)}</span></div>`;
+      } else if (selisih < 0) {
+        html += `<div class="row total"><span>Selisih lebih</span><span>${rp(Math.abs(selisih))}</span></div>`;
+        html += `<div class="muted">Selisih lebih akan dicek ulang oleh admin.</div>`;
+      } else {
+        html += `<div class="row total"><span>Yang perlu ditambahkan</span><span>Rp 0</span></div>`;
+      }
+    }
+    $("ringkasan").innerHTML = html;
+  }
+
+  // ===== Validasi =====
+  function tandai(idInput, idErr, salah) {
+    $(idInput).classList.toggle("invalid", salah);
+    if (idErr) $(idErr).classList.toggle("show", salah);
+  }
+
+  function validasi() {
+    const mode = modeAktif();
+    let ok = true;
+    let fokus = null;
+
+    const cek = (idInput, idErr, salah) => {
+      tandai(idInput, idErr, salah);
+      if (salah) { ok = false; if (!fokus) fokus = $(idInput); }
+    };
+
+    cek("nama", "err-nama", $("nama").value.trim() === "");
+    cek("wa", "err-wa", $("wa").value.replace(/\D/g, "").length < 10);
+    cek("tglBeli", "err-tgl", $("tglBeli").value === "");
+    cek("hargaLama", "err-hargaLama", angka("hargaLama") <= 0);
+    cek("alasan", "err-alasan", $("alasan").value.trim().length < 10);
+
+    if (mode === "tukar") {
+      cek("hargaBaru", "err-hargaBaru", angka("hargaBaru") <= 0);
+      cek("alamat", "err-alamat", $("alamat").value.trim() === "");
+    }
+
+    const setujuSalah = !$("setuju").checked;
+    $("err-setuju").classList.toggle("show", setujuSalah);
+    if (setujuSalah) { ok = false; if (!fokus) fokus = $("setuju"); }
+
+    if (fokus) fokus.focus();
+    return ok;
+  }
+
+  // ===== Susun teks pengajuan =====
+  function buatPesan() {
+    const mode = modeAktif();
+    const lama = angka("hargaLama");
+    const tgl = $("tglBeli").value
+      ? new Date($("tglBeli").value).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
+      : "-";
+
+    const baris = [
+      mode === "retur" ? "*PENGAJUAN PENGEMBALIAN DANA*" : "*PENGAJUAN TUKAR UNIT*",
+      "",
+      `Nama: ${$("nama").value.trim()}`,
+      `No. WA: ${$("wa").value.trim()}`,
+      `Unit dibeli: ${$("jenis").value}`,
+      `Tanggal beli: ${tgl}`,
+      `Harga beli: ${rp(lama)}`,
+      `No. invoice: ${$("invoice").value.trim() || "-"}`,
+      `Kondisi unit: ${$("kondisi").value.trim() || "-"}`,
+      "",
+      `Alasan: ${$("alasan").value.trim()}`
+    ];
+
+    if (mode === "retur") {
+      baris.push("", `Perkiraan dana kembali (jika memenuhi syarat, potongan 50%): ${rp(lama * (1 - POTONGAN))}`);
+    } else {
+      const baru = angka("hargaBaru");
+      const selisih = baru - lama;
+      const teksSelisih = selisih > 0
+        ? `Tambah uang ${rp(selisih)}`
+        : selisih < 0 ? `Selisih lebih ${rp(Math.abs(selisih))} (cek admin)` : "Tambah uang Rp 0";
+      baris.push(
+        "",
+        `Unit pengganti: ${$("barangBaru").value}`,
+        `Harga unit pengganti: ${rp(baru)}`,
+        `Selisih: ${teksSelisih}`,
+        `Alamat kirim: ${$("alamat").value.trim()}`
+      );
+    }
+
+    baris.push("", "_Catatan: pengajuan belum tentu memenuhi syarat pengembalian. Jika memenuhi syarat, ada potongan 50%._");
+    return baris.join("\n");
+  }
+
+  // ===== Event =====
+  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", gantiMode));
+  ["hargaLama", "hargaBaru", "barangBaru", "jenis"].forEach((id) =>
+    $(id).addEventListener("input", updateRingkasan)
+  );
+  $("hargaLama").addEventListener("input", updateRingkasan);
+
+  // Hapus tanda error saat user mulai mengetik
+  document.querySelectorAll("input, textarea, select").forEach((el) => {
+    el.addEventListener("input", () => el.classList.remove("invalid"));
+  });
+
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validasi()) return;
+    const url = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(buatPesan())}`;
+    window.open(url, "_blank", "noopener");
+  });
+
+  $("tombolSalin").addEventListener("click", async () => {
+    const teks = buatPesan();
+    try {
+      await navigator.clipboard.writeText(teks);
+      toast("Teks pengajuan sudah disalin.");
+    } catch (err) {
+      toast("Gagal menyalin. Silakan salin manual.");
+    }
+  });
+
+  gantiMode();
+</script>
+</body>
+</html>
